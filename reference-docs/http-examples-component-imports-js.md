@@ -2,9 +2,9 @@
   auto-updated: true
   sources:
     - id: fastedge-sdk-js
-      ref: v2.7.0
-      commit: 65909abd5e0da8720eee5166dca4fc559e098eac
-      updated: 2026-10-26
+      ref: v2.8.0
+      commit: 38cf3adab5a618a9ec2bb65eff9021969f24c45f
+      updated: 2026-12-18
 -->
 
 ---
@@ -18,7 +18,7 @@ capabilities: [component-imports, image-processing, static-assets, wasm-componen
 
 FastEdge JS example: import a Wasm component by its WIT interface and call it like a JS module. The component (`thumbnail.wasm`) is a Rust binary using the `image` crate. The app serves embedded images and, with `?w=<width>`, a resized thumbnail produced by the component.
 
-SDK requirement: `@gcoredev/fastedge-sdk-js` ^2.7.0
+SDK requirement: `@gcoredev/fastedge-sdk-js` ^2.8.0
 
 ---
 

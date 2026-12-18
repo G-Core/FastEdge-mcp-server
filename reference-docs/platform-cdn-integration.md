@@ -39,7 +39,8 @@ Resource-level FastEdge attachment lives at `options.fastedge`. The shape:
 | Field | Type | Description |
 |---|---|---|
 | `enabled` | boolean | Master toggle for FastEdge on this resource. When `false`, no hooks fire regardless of per-hook config. |
-| `on_request_headers` | object \| absent | Per-hook config for the proxy-wasm `onRequestHeaders` callback. |
+| `on_request_headers` | object \| absent | Per-hook config for the proxy-wasm `onRequestHeaders` callback **before cache** (portal: "On request headers (before cache)"). When enabled at the edge, it runs on every request, including edge cache hits. |
+| `on_request_headers_after_cache` | object \| absent | Per-hook config for `onRequestHeaders` **after cache** (portal: "On request headers (after cache)"). At the edge it can run only on a cache miss. Both stages can be enabled at once. See [Hook stages and the cache](./cdn-filter-runtime.md#hook-stages-and-the-cache) for edge measurements; cache behaviour at the shield is unverified. |
 | `on_request_body` | object \| absent | Per-hook config for the `onRequestBody` callback. |
 | `on_response_headers` | object \| absent | Per-hook config for the `onResponseHeaders` callback. |
 | `on_response_body` | object \| absent | Per-hook config for the `onResponseBody` callback. |
@@ -194,7 +195,7 @@ Rules are managed through their own endpoints under `/cdn/resources/{resource_id
 
 ### Cached content after a routing change
 
-Request-phase filters run before the cache lookup (see [cdn-filter-runtime.md](./cdn-filter-runtime.md)), so attaching or changing an `on_request_headers` filter takes effect on cached paths without a purge. What does **not** change on its own is content already cached from the previous configuration — e.g. after a rule that points a path at a different origin, or a change to response-phase output. That content keeps being served until it expires (observed ~15 min).
+The before-cache `on_request_headers` filter runs before the cache lookup (see [Hook stages and the cache](./cdn-filter-runtime.md#hook-stages-and-the-cache)), so attaching or changing it takes effect on cached paths without a purge. What does **not** change on its own is content already cached from the previous configuration — e.g. after a rule that points a path at a different origin, or a change to response-phase output. That content keeps being served until it expires (observed ~15 min).
 
 In that case, purge only the affected paths, then verify:
 

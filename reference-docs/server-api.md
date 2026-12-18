@@ -2,9 +2,9 @@
   auto-updated: true
   sources:
     - id: fastedge-test
-      ref: v0.3.1
-      commit: ccc68985ba8dcb688c077c04f2a3762ee34f944d
-      updated: 2026-11-23
+      ref: v0.4.3
+      commit: ef9a78344178822192c62f96b0cbac93d8b89219
+      updated: 2026-12-18
 -->
 
 # Server API — REST and WebSocket Endpoints
@@ -203,7 +203,7 @@ Unknown fields in `client` or `edge` are rejected with `400`.
 
 ```typescript
 {
-  wasmPath?: string;    // Path to a .wasm file; must resolve inside the workspace root
+  wasmPath?: string;    // Path to a .wasm file: absolute, "<workspace>/…" or relative to the app root; must resolve inside the workspace root
                         // (WORKSPACE_PATH if set, otherwise the server's working directory)
   wasmBase64?: string;  // Base64-encoded WASM binary; mutually exclusive with wasmPath
   dotenv?: {
@@ -708,7 +708,7 @@ For Proxy-WASM, the upstream response is generated at runtime — either by a re
   result: {
     status: number;
     statusText: string;
-    headers: Record<string, string | string[]>;  // Node's IncomingHttpHeaders shape
+    headers: Record<string, string | string[] | undefined>;  // Node's IncomingHttpHeaders shape; undefined values are omitted in JSON
     body: string;
     contentType: string | null;
     isBase64?: boolean;
@@ -1051,6 +1051,7 @@ type ResourceHookResult = HookResult & {
     bodyBase64: string;
   };
   customProperties?: string[];  // Custom properties later hooks of this request may read
+  requestWrites?: [string, string][]; // onRequestHeaders: request.url / host / path / query writes, in order (they reroute the request)
 };
 
 type ResourceHook = { app: string; result: ResourceHookResult };

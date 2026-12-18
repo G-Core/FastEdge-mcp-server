@@ -2,9 +2,9 @@
   auto-updated: true
   sources:
     - id: fastedge-test
-      ref: v0.3.1
-      commit: ccc68985ba8dcb688c077c04f2a3762ee34f944d
-      updated: 2026-11-23
+      ref: v0.4.3
+      commit: ef9a78344178822192c62f96b0cbac93d8b89219
+      updated: 2026-12-18
 -->
 
 # FastEdge Test Framework API
@@ -23,7 +23,7 @@ npm install --save-dev @gcoredev/fastedge-test
 
 ```typescript
 import {
-  defineTestSuite, runAndExit, runTestSuite, runFlow, runHttpRequest, loadConfigFile,
+  defineTestSuite, runAndExit, runTestSuite, runFlow, runHttpRequest, runConfig, loadConfigFile,
   mockOrigins, createStores, createResource,
   assertRequestHeader, assertNoRequestHeader, assertResponseHeader, assertNoResponseHeader,
   assertFinalStatus, assertFinalHeader, assertReturnCode,
@@ -153,11 +153,13 @@ interface TestResult {
 
 **CDN / proxy-wasm only.** Executes a complete request/response lifecycle through all hooks. Object-based wrapper around the runner's low-level `callFullFlow` method.
 
+As on the edge, no hook sees HTTP/2 pseudo-headers (`:method`, `:path`, `:authority`, `:scheme`); any in `requestHeaders` are dropped before the hooks. Apps read `request.method`, `request.path` etc. instead.
+
 ```typescript
 interface FlowOptions {
   url: string;                                   // required; full URL or "built-in" for local responder
   method?: string;                               // default "GET"
-  requestHeaders?: Record<string, string>;       // merged with auto-derived pseudo-headers; pseudo-headers here override
+  requestHeaders?: Record<string, string>;       // request headers; pseudo-headers are dropped
   requestBody?: string;                          // default ""
   properties?: Record<string, unknown>;          // CDN properties to inject, default {}
   enforceProductionPropertyRules?: boolean;      // deprecated and ignored; always applies
@@ -240,6 +242,43 @@ Reads and validates a `fastedge-config.test.json` file. Throws with a descriptiv
 const config = await loadConfigFile('./fastedge-config.test.json');
 // Use config.wasm.path, config.request.url, config.request.method, config.properties, etc.
 ```
+
+---
+
+### `runConfig(configPath, options?): Promise<FullFlowResult | HttpResponse>`
+
+Runs a config file (a debugger fixture) as the debugger does, and cleans up before it returns. The runner is derived from the file's own `wasm.path` (resolved relative to the app root — the nearest folder with `.fastedge-debug/`, a `Cargo.toml`, or a `package.json`), `dotenv`, `client`, `edge`, and `dc`. A CDN config's request runs with its `properties` and `origin`; result is `FullFlowResult`. An HTTP config runs through `runHttpRequest`; result is `HttpResponse`. Throws if the file has no `wasm.path`, or if its wasm is not the kind of app the file describes.
+
+```typescript
+interface RunConfigOptions {
+  stores?: false | TestStores;
+  appType?: "proxy-wasm" | "http-wasm";
+}
+
+function runConfig(configPath: string, options: RunConfigOptions & { appType: "proxy-wasm" }): Promise<FullFlowResult>;
+function runConfig(configPath: string, options: RunConfigOptions & { appType: "http-wasm" }): Promise<HttpResponse>;
+function runConfig(configPath: string, options?: RunConfigOptions): Promise<FullFlowResult | HttpResponse>;
+```
+
+`options.appType` narrows the return type at compile time and throws if the actual file is a different kind: `Config 'fixtures/x.test.json' is http-wasm, expected proxy-wasm`. Without it, the return type is the union.
+
+Stores follow the file's `stores`: by default a fresh instance seeded from the fixture project's `fixtures/stores/` (the repository root above the app root, or `FASTEDGE_STORES_ROOT`), closed after the run. `options.stores` passes an instance instead, or `false` to turn them off.
+
+```typescript
+// node:test example
+import test from "node:test";
+import { runConfig, assertFinalStatus, assertFinalHeader } from "@gcoredev/fastedge-test/test";
+
+const fixture = (name) => new URL(`../fixtures/${name}.test.json`, import.meta.url).pathname;
+
+test("png is converted", async () => {
+  const result = await runConfig(fixture("png-converted"), { appType: "proxy-wasm" });
+  assertFinalStatus(result, 200);
+  assertFinalHeader(result, "content-type", "image/avif");
+});
+```
+
+Use `defineTestSuite` for tests written in code without fixture files.
 
 ---
 

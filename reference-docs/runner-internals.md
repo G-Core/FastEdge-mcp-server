@@ -2,9 +2,9 @@
   auto-updated: true
   sources:
     - id: fastedge-test
-      ref: v0.3.1
-      commit: ccc68985ba8dcb688c077c04f2a3762ee34f944d
-      updated: 2026-11-23
+      ref: v0.4.3
+      commit: ef9a78344178822192c62f96b0cbac93d8b89219
+      updated: 2026-12-18
 -->
 
 # Runner Internals — Low-Level Runner API
@@ -102,6 +102,7 @@ import type {
 - **Between requests**: The `fastedge-run` process is kept alive. Requests are forwarded to it via localhost.
 - **On `cleanup()`**: Kills the `fastedge-run` process, releases the allocated port (a pinned `httpPort` is simply freed), and deletes any temporary WASM file written to disk. Always call `cleanup()` in test teardown.
 - **On `applyDotenv()`**: Kills the current `fastedge-run` process and restarts it with the updated `--dotenv` flag. The returned promise resolves once the restarted process is listening.
+- **Limits**: `execute()` times out after 30 seconds. The runner exposes no memory-limit setting.
 
 `HttpWasmRunner` also exposes `getPort(): number | null`, which returns the port the `fastedge-run` server listens on (the pinned `httpPort` when set, otherwise the dynamically allocated port). This method is not part of `IWasmRunner`.
 

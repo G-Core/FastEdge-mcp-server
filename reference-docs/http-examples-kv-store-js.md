@@ -2,9 +2,9 @@
   auto-updated: true
   sources:
     - id: fastedge-sdk-js
-      ref: v2.7.0
-      commit: 65909abd5e0da8720eee5166dca4fc559e098eac
-      updated: 2026-10-26
+      ref: v2.8.0
+      commit: 38cf3adab5a618a9ec2bb65eff9021969f24c45f
+      updated: 2026-12-18
 -->
 
 ## KV Store — Example Reference
@@ -291,7 +291,7 @@ export const stringifyValueScoreTuples = (tupleList: Array<[ArrayBuffer, number]
   "description": "FastEdge JS example: KV Store operations via query params",
   "type": "module",
   "scripts": { "build": "fastedge-build -c" },
-  "dependencies": { "@gcoredev/fastedge-sdk-js": "^2.7.0" }
+  "dependencies": { "@gcoredev/fastedge-sdk-js": "^2.8.0" }
 }
 ```
 
@@ -326,6 +326,6 @@ TypeScript types for FastEdge globals (`FetchEvent`, etc.) are provided by `@gco
 - `bfExists` returning `true` is probabilistic (Bloom filter); `false` is definitive.
 - `min` and `max` for `zrangeByScore` are parsed from query strings with `Number.parseFloat` — ensure numeric string inputs.
 - `"type": "module"` must be set in `package.json` for ESM compatibility with `fastedge-build`.
-- The SDK dependency version is `^2.7.0`.
+- The SDK dependency version is `^2.8.0`.
 - `tsconfig.json` `target` is `ES2023`; `moduleResolution` is `Bundler`; `lib` is `["ES2023"]`; `types` is `["@gcoredev/fastedge-sdk-js"]`.
 - Empty string values for required query parameters are treated as missing — validation rejects them the same as absent params.

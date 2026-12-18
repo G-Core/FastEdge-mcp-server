@@ -2,9 +2,9 @@
   auto-updated: true
   sources:
     - id: fastedge-test
-      ref: v0.3.1
-      commit: ccc68985ba8dcb688c077c04f2a3762ee34f944d
-      updated: 2026-11-23
+      ref: v0.4.3
+      commit: ef9a78344178822192c62f96b0cbac93d8b89219
+      updated: 2026-12-18
 -->
 
 # test-config Reference
@@ -27,7 +27,7 @@ The config schema is a union of two variants selected by `appType`:
 | `$schema` | string | no | — | Path to `./node_modules/@gcoredev/fastedge-test/schemas/fastedge-config.test.schema.json` for IDE validation and autocompletion |
 | `description` | string | no | — | Human-readable label for this test scenario |
 | `appType` | string | yes (HTTP-WASM) | `"proxy-wasm"` | App variant. `"proxy-wasm"` for CDN mode; `"http-wasm"` for HTTP mode. HTTP-WASM has no runtime default and must always be specified |
-| `wasm` | object | no* | — | WASM binary configuration. Required when running without a programmatic `wasmBuffer` |
+| `wasm` | object | no | — | WASM binary configuration |
 | `wasm.path` | string | yes (if `wasm` present) | — | Path to the compiled `.wasm` binary |
 | `wasm.description` | string | no | — | Human-readable label for the loaded binary |
 | `request` | object | **yes** | — | Incoming HTTP request to simulate |
@@ -74,12 +74,10 @@ The config schema is a union of two variants selected by `appType`:
 | `origin.builtIn.status` | integer | no | — | Response status (100–599). Cannot be combined with `files` |
 | `origin.builtIn.headers` | object | no | — | Response headers. Names must be valid header names; values cannot contain CR, LF, or NUL |
 | `origin.builtIn.body` | string | no | — | Response body string. At most one of `body`, `bodyFile`, and `files` |
-| `origin.builtIn.bodyFile` | string | no | — | File whose bytes are the body. Relative to the config file |
-| `origin.builtIn.files` | string | no | — | Folder served by request path. Relative to the config file. `files` sets its own status (200, or 404 for missing file); cannot be combined with `status` |
+| `origin.builtIn.bodyFile` | string | no | — | File whose bytes are the body. Non-empty. Relative to the config file |
+| `origin.builtIn.files` | string | no | — | Folder served by request path. Non-empty. Relative to the config file. `files` sets its own status (200, or 404 for missing file); cannot be combined with `status` |
 
 The schema rejects unrecognised fields in `client`, `edge`, `origin`, and `origin.builtIn`.
-
-*`wasm` is optional only if you supply the binary manually via a programmatic `wasmBuffer`. It is required for file-based test runs and debugger auto-load.
 
 Explicit `properties` and request headers take precedence over values derived from `client` and `edge`. `edge.dc` is the cache bucket unless the top-level `dc` field is set.
 
