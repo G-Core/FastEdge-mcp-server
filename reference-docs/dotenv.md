@@ -2,9 +2,9 @@
   auto-updated: true
   sources:
     - id: fastedge-test
-      ref: v0.3.1
-      commit: ccc68985ba8dcb688c077c04f2a3762ee34f944d
-      updated: 2026-11-23
+      ref: v0.4.3
+      commit: ef9a78344178822192c62f96b0cbac93d8b89219
+      updated: 2026-12-18
 -->
 
 # Dotenv — Runtime Secrets and Environment Variables
@@ -100,6 +100,25 @@ The following rules apply equally to CDN (proxy-wasm) and HTTP-WASM apps — the
 - Keys starting with `FASTEDGE_VAR_` inside `.env.variables` or `.env.secrets` are skipped.
 - `.env` is read first. For the same key, `.env` wins over `.env.variables` and `.env.secrets`.
 - Dotenv files are the only source: there is no `RunnerConfig` env-var field and no `fastedge-config.test.json` fallback.
+
+---
+
+## Secret Slots
+
+A secret can hold several values, one per slot, as on the edge (`secret_slots` in the API).
+
+- `NAME@SLOT=value` in `.env.secrets` (or `FASTEDGE_VAR_SECRET_NAME@SLOT=value` in `.env`) sets slot `SLOT`, a positive integer in plain digits.
+- A bare `NAME=value` is slot 0.
+- **Invalid forms** — `NAME@0`, leading zeros on the slot number, and any other `@` form stop the app from loading.
+
+```
+TOKEN=original_password
+TOKEN@1741790697=new_password
+```
+
+The app's effective-at secret read returns the highest slot not above the time it asks for; a plain secret read returns the slot effective now.
+
+**CDN vs HTTP-WASM support:** CDN apps support slots. HTTP-WASM apps require a `fastedge-run` release with secret slots — older releases read `NAME@SLOT` as a secret of that literal name.
 
 ---
 

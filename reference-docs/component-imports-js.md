@@ -2,9 +2,9 @@
   auto-updated: true
   sources:
     - id: fastedge-sdk-js
-      ref: v2.7.0
-      commit: 65909abd5e0da8720eee5166dca4fc559e098eac
-      updated: 2026-10-26
+      ref: v2.8.0
+      commit: 38cf3adab5a618a9ec2bb65eff9021969f24c45f
+      updated: 2026-12-18
 -->
 
 # Component Imports — JavaScript/TypeScript Reference
@@ -30,9 +30,9 @@ Map each WIT interface to its component file using the `components` field in `.f
 
 ### `components` field (build config)
 
-| Field        | Type                     | Required | Description                                                                                    |
-| ------------ | ------------------------ | -------- | ---------------------------------------------------------------------------------------------- |
-| `components` | `Record<string, string>` | No       | Map of WIT interface name to component file path, relative to the working directory.           |
+| Field        | Type                     | Required | Description                                                                          |
+| ------------ | ------------------------ | -------- | ------------------------------------------------------------------------------------ |
+| `components` | `Record<string, string>` | No       | Map of WIT interface name to component file path, relative to the working directory. |
 
 Key format: `"namespace:package/interface"` (optionally followed by `@version`).  
 Value: relative path to the `.wasm` component file.
@@ -53,9 +53,9 @@ export const config = {
 
 ### `--component` flag (CLI)
 
-| Flag          | Form                            | Repeatable | Description                                                                      |
-| ------------- | ------------------------------- | ---------- | -------------------------------------------------------------------------------- |
-| `--component` | `<interface>=<path>`            | Yes        | Same mapping as the config field. The first `=` separates interface name from path. |
+| Flag          | Form                 | Repeatable | Description                                                                             |
+| ------------- | -------------------- | ---------- | --------------------------------------------------------------------------------------- |
+| `--component` | `<interface>=<path>` | Yes        | Same mapping as the config field. The first `=` separates interface name from path.     |
 
 **Example — CLI:**
 
