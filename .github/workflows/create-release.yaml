@@ -12,6 +12,9 @@ on:
         required: true
         default: ""
 
+permissions:
+  contents: read
+
 jobs:
   create_docker_release:
     runs-on: [self-hosted, ubuntu-22-04, regular]

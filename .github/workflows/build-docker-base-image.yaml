@@ -12,6 +12,9 @@ env:
   REGISTRY: ghcr.io
   IMAGE_NAME: g-core/fastedge-mcp-server-base
 
+permissions:
+  contents: read
+
 jobs:
   build_and_push:
     runs-on: [self-hosted, ubuntu-22-04, regular]
