@@ -2,9 +2,9 @@
   auto-updated: true
   sources:
     - id: fastedge-sdk-js
-      ref: v2.7.0
-      commit: 65909abd5e0da8720eee5166dca4fc559e098eac
-      updated: 2026-10-26
+      ref: v2.8.0
+      commit: 38cf3adab5a618a9ec2bb65eff9021969f24c45f
+      updated: 2026-12-18
 -->
 
 # FastEdge JavaScript Quickstart
@@ -156,7 +156,7 @@ KvStoreInstance.bfExists(key: string, value: string): boolean
 
 ### Cache
 
-The `fastedge::cache` module provides a POP-local key/value store with TTL and atomic counter primitives. Unlike `fastedge::kv`, which is globally replicated across all data centers, the cache is strongly consistent within a single point of presence and invisible to other POPs — suited for request-time state such as rate limiting, hit counters, and response memoisation where low latency within a POP matters more than global durability.
+The `fastedge::cache` module provides a POP-local key/value store with TTL and atomic counter primitives. Unlike `fastedge::kv`, which is globally replicated across all data centers, cache entries live in a single point of presence and are not visible to other POPs — suited for request-time state such as rate limiting, hit counters, and response memoisation where low latency within a POP matters more than global durability.
 
 ```
 Cache.get(key: string): Promise<CacheEntry | null>
@@ -272,7 +272,7 @@ Default prompt values:
 | Is your site a single page application? | No |
 | Path to your SPA entrypoint (SPA only) | `./index.html` |
 
-The public directory must exist and must not be empty; otherwise the wizard exits with an error. Files written:
+The public directory must exist and must not be empty; otherwise the wizard exits with an error. If the SPA entrypoint does not exist inside the public directory, the wizard prints a warning and continues without an SPA entrypoint. Files written:
 
 | File | Purpose |
 | --- | --- |
@@ -294,6 +294,8 @@ The public directory must exist and must not be empty; otherwise the wizard exit
 | `--help` | `-h` | `boolean` | Print help |
 
 `--component` expects a value in the form `<interface>=<path>`. A value without an `=` separator, or with an empty interface name, causes the build to exit with an error. See the Component Imports reference for details.
+
+Running `npx fastedge-build -c` with no path uses the default config file location.
 
 ## Next Steps
 

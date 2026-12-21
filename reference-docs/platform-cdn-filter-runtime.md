@@ -9,7 +9,7 @@ Every claim carries its provenance:
 | `[live]` | Measured against a deployed app on a real CDN resource |
 | `[source]` | Read from the FastEdge runtime or SDK source |
 
-Last verified: 2026-08-25 (SDK surface re-checked 2026-09-23).
+Last verified: 2026-08-25 (SDK surface re-checked 2026-09-23; hook stages, cache hits and upstream rewrites 2026-12-09).
 
 ---
 
@@ -91,15 +91,49 @@ fn has_suspicious_sequence(path: &str) -> bool {
 }
 ```
 
-### Filters run before the CDN cache lookup
+### Only the before-cache hook sees cache hits
 
-`[live, edge tier only]` A request-phase filter runs on **every** request, including cache hits.
+See [Hook stages and the cache](#hook-stages-and-the-cache). To gate every request at the edge, including cache hits, enable `onRequestHeaders` **before cache** with `execute_on_edge: true` for every protected path, including paths with [rule overrides](./cdn-integration.md#path-scoped-overrides-via-cdn-rulesets). Do not rely on a shield-only gate or the after-cache hook to protect edge cache hits.
 
-- **Security:** a cached response cannot bypass a request-phase gate.
-- **Cost:** every request pays for whatever the filter does — KV reads, cache ops — even on cache hits.
+---
+
+## Hook stages and the cache
+
+`onRequestHeaders` can be attached at two stages ([cdn-integration.md](./cdn-integration.md)): **before cache** (`on_request_headers`, runs in nginx) and **after cache** (`on_request_headers_after_cache`, runs in core-proxy). `onRequestBody`, `onResponseHeaders` and `onResponseBody` run in core-proxy.
+
+`[live, edge tier only]`
+
+| Hook | Cache hit | Cache miss |
+|---|---|---|
+| `onRequestHeaders` before cache | ✅ runs | ✅ runs |
+| `onRequestHeaders` after cache, `onRequestBody`, `onResponseHeaders`, `onResponseBody` | ❌ not run | Can run if the request reaches core-proxy and the corresponding event occurs; body hooks require a body |
+
+- **Cost:** the before-cache hook pays for whatever it does (KV reads, cache ops) on every request, hits included.
+- **Response hooks run only on a cache miss, not on every request** (`onResponseBody` may still run several times for one response, once per body chunk). Headers that `onResponseHeaders` adds on the miss are stored with the response and served on every hit. Per-request response logic only works on responses the CDN does not cache.
 - A `no-store` response from a filter is not cached. Varying the cache key on a session cookie fragments the cache per visitor.
+- **Both stages on:** the before-cache hook runs first. The after-cache hook runs only on a cache miss that reaches core-proxy. Custom properties do not pass from one stage to the other.
+- **Custom properties** (`set_property` on a non-built-in path) set in the after-cache `onRequestHeaders` reach the later hooks of the same request. Set in the **before-cache** `onRequestHeaders`, they do not. Carry data from before cache to the later hooks in a request header instead, **added** (proxy-wasm `add`): before cache, a `set`/`replace` of a header the client did not send does not add it. The origin receives that header too.
 
-Only `execute_on_edge` was measured; ordering on the shield tier is unverified.
+Only `execute_on_edge` was measured; the shield tier is unverified.
+
+### Rewriting the upstream: `request.url` and `request.host`
+
+`[live]` Where a write happens decides what runs afterwards:
+
+| Write in `onRequestHeaders` | Before cache | After cache |
+|---|---|---|
+| `request.path`, `request.query` | Origin gets the new path; on a miss, the later hooks run | Origin gets the new path; the later hooks run |
+| `request.url` with a host, or `request.host` | **Request goes straight to the new address.** core-proxy and the shield are skipped, and so is every later hook: the after-cache `onRequestHeaders`, `onRequestBody`, `onResponseHeaders`, `onResponseBody` | Request goes to the new address; the later hooks run |
+| `Host` header the new address receives | The client's | The resource's host header setting |
+| `request.host` without a scheme | Sent over `http` | Sent over `https` |
+| `request.url` without a host (`/new?x=1`) | Ignored: origin gets the original URL | Not measured |
+| `request.url` or `request.host` whose host does not resolve or resolves to a private address | Ignored: request goes to the configured origin and the later hooks run | Not measured |
+| `request.path` or `request.query` written as well as `request.url`/`request.host` | Applied to the new address | Not measured |
+| Response headers added in the same `onRequestHeaders` | Still reach the client | Not measured |
+
+A before-cache upstream rewrite skips all later hooks for that request, so do not rely on their headers, body changes, or logs. If the rewrite only needs to run on cache misses, do it in `onRequestHeaders` after cache to keep the later hooks. On a cache hit, the cached response is served without running the rewrite.
+
+In the later hooks after an after-cache reroute, `request.path` and `request.query` read the rewritten values; `request.host` still reads the client's host.
 
 ---
 
@@ -111,7 +145,7 @@ Only `execute_on_edge` was measured; ordering on the shield tier is unverified.
 
 ## What local testing cannot prove
 
-`@gcoredev/fastedge-test` runs proxy-wasm filters locally and proves **flow logic** — routing, header manipulation, gate decisions. It cannot prove **host behaviour**: property semantics, header mangling, path non-normalisation, instantiation failures, cache interaction. Every trap on this page passes a local suite green. Confirm host-dependent behaviour on a deployed app attached to a real CDN resource.
+`@gcoredev/fastedge-test` runs proxy-wasm filters locally to check **flow logic** such as routing, header manipulation and gate decisions. Local resource tests can also model before-cache behaviour such as discarding custom properties set in `onRequestHeaders` or skipping later hooks after a direct upstream rewrite. The local runner has no CDN cache or separate after-cache stage. Verify cache hits, the after-cache stage and any other host-dependent behaviour your app relies on against a deployed CDN resource.
 
 ---
 
