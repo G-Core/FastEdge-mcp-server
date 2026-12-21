@@ -18,8 +18,9 @@ permissions:
 jobs:
   create_docker_release:
     runs-on: [self-hosted, ubuntu-22-04, regular]
-    # Publishing needs an approval. Configure required reviewers in the repository's
-    # Settings → Environments → release; without them GitHub creates the environment unprotected.
+    # Publishing needs an approval: the release environment's required reviewers, set in the
+    # repository's Settings → Environments → release. It allows main and v* tags and holds
+    # VAULT_TOKEN, so no run reaches the token before a reviewer approves it.
     environment: release
 
     permissions:
@@ -27,13 +28,32 @@ jobs:
       packages: write
 
     steps:
+      # Self-hosted runners are reused: `gh auth setup-git` below rewrites the
+      # global git config, so give this job its own copy of it.
+      - name: Use a job-local global git config
+        run: |
+          cp ~/.gitconfig "$RUNNER_TEMP/gitconfig" 2>/dev/null || touch "$RUNNER_TEMP/gitconfig"
+          echo "GIT_CONFIG_GLOBAL=$RUNNER_TEMP/gitconfig" >> "$GITHUB_ENV"
+
+      - name: Read the App credentials from Vault
+        id: vault
+        if: github.event_name == 'workflow_dispatch'
+        uses: hashicorp/vault-action@4c06c5ccf5c0761b6029f56cfb1dcf5565918a3b # v3.4.0
+        with:
+          url: https://vault.gc.onl
+          token: ${{ secrets.VAULT_TOKEN }}
+          exportEnv: false
+          secrets: |
+            secret/project_fastedge/ci/fastedge-plugin-sync-app FASTEDGE_APP_ID | FASTEDGE_APP_ID ;
+            secret/project_fastedge/ci/fastedge-plugin-sync-app FASTEDGE_APP_PRIVATE_KEY | FASTEDGE_APP_PRIVATE_KEY
+
       - name: Generate App token
         if: github.event_name == 'workflow_dispatch'
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          app-id: ${{ secrets.FASTEDGE_APP_ID }}
-          private-key: ${{ secrets.FASTEDGE_APP_PRIVATE_KEY }}
+          app-id: ${{ steps.vault.outputs.FASTEDGE_APP_ID }}
+          private-key: ${{ steps.vault.outputs.FASTEDGE_APP_PRIVATE_KEY }}
           repositories: FastEdge-mcp-server
 
       - name: Checkout this repository
