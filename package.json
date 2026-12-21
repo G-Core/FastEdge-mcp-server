@@ -37,7 +37,7 @@
     "@bytecodealliance/wizer": "11.0.3",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "dedent": "^1.7.0",
-    "toml": "^3.0.0",
+    "toml": "^5.0.1",
     "zod": "^4.3.5"
   },
   "devDependencies": {
