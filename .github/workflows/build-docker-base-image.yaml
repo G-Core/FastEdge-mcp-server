@@ -4,7 +4,7 @@ on:
   workflow_dispatch: # trigger manually
     inputs:
       tag_version:
-        description: "Image tag e.g. 1.0.1"
+        description: "New image version e.g. 0.1.0 (each version is published once)"
         required: true
         default: ""
 
@@ -15,16 +15,43 @@ env:
 permissions:
   contents: read
 
+# One publish at a time, so two runs cannot both find a version new and push it.
+concurrency:
+  group: build-docker-base-image
+  cancel-in-progress: false
+
 jobs:
   build_and_push:
-    runs-on: [self-hosted, ubuntu-22-04, regular]
+    # The image is public and built from public components: a GitHub-hosted runner needs nothing else.
+    # Publish from main only, so every published version comes from reviewed code.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
 
     steps:
+      # Consumers pin a version by digest, so a version never moves: refuse one that exists.
+      - name: Check the version is new
+        env:
+          TAG: ${{ inputs.tag_version }}
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+        run: |
+          [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version: $TAG (expected e.g. 0.1.0)" >&2; exit 1; }
+          # Publish only on a confirmed "not found"; any other error (network, registry) stops the run.
+          if OUT="$(docker buildx imagetools inspect "$IMAGE:$TAG" 2>&1)"; then
+            echo "$IMAGE:$TAG already exists: publish a new version" >&2
+            exit 1
+          fi
+          grep -qi "not found" <<<"$OUT" || { echo "Could not check $IMAGE:$TAG: $OUT" >&2; exit 1; }
+
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # arm64 is built under emulation on the amd64 runner.
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Log in to Container Registry
@@ -41,9 +68,11 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=raw,value=${{ inputs.tag_version }}
-            type=raw,value=latest
+          flavor: |
+            latest=false
 
       - name: Build and push Docker image
+        id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -54,3 +83,11 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Digest to pin
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          TAG: ${{ inputs.tag_version }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          echo "Pin in consumers: $IMAGE:$TAG@$DIGEST" | tee -a "$GITHUB_STEP_SUMMARY"

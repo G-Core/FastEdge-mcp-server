@@ -47,6 +47,7 @@ docker pull ghcr.io/g-core/fastedge-mcp-server:latest
 - It builds the image and runs the token-broker isolation gate (`scripts/tests/test-broker-isolation.sh`) before anything is pushed.
 - Actions are pinned by commit SHA (Dependabot keeps them current).
 - The base image is pinned by digest in the Dockerfile's `BASE_IMAGE`: update the tag and digest together when you publish a new base. Use the multi-arch **index** digest (`docker buildx imagetools inspect ghcr.io/g-core/fastedge-mcp-server-base:<tag>`), because releases build amd64 and arm64.
+- The base image (`ghcr.io/g-core/fastedge-mcp-server-base`) is public and holds the shared build tools (Rust via rustup, the wasm targets, WASI SDK, Node, pnpm); other FastEdge repos build in it too, pinned by digest. Publish a new one with **Build and Publish Base Docker Image** from `main`, with a new version: each version is published once and never moves, and there is no `latest` tag. The run summary shows the digest to pin.
 
 **Pre-release tags don't move `latest`.** Any `v*` tag publishes to public ghcr. A plain `vX.Y.Z` tag also moves `latest`, which every plugin user pulls. A pre-release tag `vX.Y.Z-N` publishes only `:X.Y.Z-N` (`.github/build-push-docker/action.yaml`). Public is still public, though: keep unreleased work in a private registry.
 
