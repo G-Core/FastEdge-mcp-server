@@ -46,7 +46,7 @@
     "@modelcontextprotocol/inspector": "^0.18.0",
     "@types/node": "^24.19.5",
     "esbuild": "^0.28.2",
-    "npm-run-all2": "^8.0.4",
+    "npm-run-all2": "^9.1.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   },
