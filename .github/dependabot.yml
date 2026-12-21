@@ -1,5 +1,5 @@
-# Keeps the commit-SHA pins of GitHub Actions current. The base image is pinned by
-# digest in the Dockerfile's BASE_IMAGE argument; update it when a new base image is published.
+# Keeps the commit-SHA pins of GitHub Actions and the npm dependencies current. The base image is
+# pinned by digest in the Dockerfile's BASE_IMAGE argument; update it when a new base image is published.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -10,3 +10,21 @@ updates:
     # it reaches a pull request here. Security updates are not delayed.
     cooldown:
       default-days: 7
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    # Minor and patch releases in one pull request a week; a major release gets its own.
+    # Security fixes come as one pull request per run, not one per package.
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
