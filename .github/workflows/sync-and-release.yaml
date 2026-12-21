@@ -42,6 +42,10 @@ jobs:
     runs-on: [self-hosted, ubuntu-22-04, regular]
     # Holds VAULT_TOKEN and allows main only.
     environment: vault
+    env:
+      # Git reads the App token from $GIT_TOKEN for one command at a time (`git -c`), so it is
+      # never written to a .git/config left behind on the reused self-hosted runner.
+      GIT_AUTH: "!f() { echo username=x-access-token; echo \"password=$GIT_TOKEN\"; }; f"
     steps:
       - name: Checkout MCP server
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -114,13 +118,13 @@ jobs:
       - name: Sparse checkout fastedge-plugin (workflow_dispatch)
         if: github.event_name == 'workflow_dispatch'
         env:
-          PLUGIN_TOKEN: ${{ steps.plugin-token.outputs.token }}
+          GIT_TOKEN: ${{ steps.plugin-token.outputs.token }}
           REF: ${{ steps.inputs.outputs.ref }}
         run: |
-          rm -rf /tmp/fastedge-plugin
-          git clone --depth 1 --sparse --branch "$REF" \
-            "https://x-access-token:${PLUGIN_TOKEN}@github.com/G-Core/fastedge-plugin.git" /tmp/fastedge-plugin
-          cd /tmp/fastedge-plugin
+          # $RUNNER_TEMP is emptied after every job.
+          git -c credential.helper= -c credential.helper="$GIT_AUTH" clone --depth 1 --sparse --branch "$REF" \
+            https://github.com/G-Core/fastedge-plugin.git "$RUNNER_TEMP/fastedge-plugin"
+          cd "$RUNNER_TEMP/fastedge-plugin"
           git sparse-checkout set \
             plugins/gcore-fastedge/skills/fastedge-docs/reference \
             plugins/gcore-fastedge/skills/test/reference \
@@ -128,7 +132,7 @@ jobs:
 
       - name: Sync reference docs (workflow_dispatch)
         if: github.event_name == 'workflow_dispatch'
-        run: PLUGIN_PATH=/tmp/fastedge-plugin bash scripts/sync-reference-docs.sh
+        run: PLUGIN_PATH="$RUNNER_TEMP/fastedge-plugin" bash scripts/sync-reference-docs.sh
 
       - name: Check for changes
         id: changes
@@ -149,12 +153,9 @@ jobs:
             && mv package.json.tmp package.json
           echo "Set package.json version to ${VERSION}"
 
-      - name: Configure git credentials
+      - name: Configure git identity
         if: steps.changes.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ steps.plugin-token.outputs.token }}
         run: |
-          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/G-Core/FastEdge-mcp-server.git"
           git config user.name "fastedge-plugin-sync[bot]"
           git config user.email "fastedge-plugin-sync[bot]@users.noreply.github.com"
 
@@ -162,9 +163,11 @@ jobs:
         if: steps.changes.outputs.changed == 'true'
         id: commit
         env:
+          GIT_TOKEN: ${{ steps.plugin-token.outputs.token }}
           REF: ${{ steps.inputs.outputs.ref }}
           VERSION: ${{ steps.inputs.outputs.version }}
         run: |
+          push() { git -c credential.helper= -c credential.helper="$GIT_AUTH" push origin "$@"; }
 
           git add reference-docs/ package.json
 
@@ -173,13 +176,13 @@ jobs:
             git checkout -B "$BRANCH"
             git commit -m "release: v${VERSION} — sync reference docs from fastedge-plugin ${REF}"
             git tag -a "v${VERSION}" -m "Release v${VERSION} (synced from fastedge-plugin ${REF})"
-            git push origin "$BRANCH" --follow-tags
+            push "$BRANCH" --follow-tags
             echo "Tagged and pushed v${VERSION} on ${BRANCH}"
           else
             BRANCH="docs/sync-$(date +%Y%m%d-%H%M%S)"
             git checkout -B "$BRANCH"
             git commit -m "docs: sync reference docs from fastedge-plugin ${REF}"
-            git push origin "$BRANCH"
+            push "$BRANCH"
             echo "Pushed docs sync on ${BRANCH}"
           fi
           echo "branch=${BRANCH}" >> "$GITHUB_OUTPUT"
