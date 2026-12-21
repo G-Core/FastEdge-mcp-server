@@ -44,7 +44,7 @@ docker pull ghcr.io/g-core/fastedge-mcp-server:latest
 
 **Releases are gated** (`create-release.yaml`):
 - The job runs in the `release` GitHub environment, which requires a reviewer and allows only `main` and `v*` tags, so every release waits for an approval, including the one the fastedge-plugin release starts through `sync-and-release.yaml`.
-- The GitHub App credentials come from Vault, not repository secrets. The `release` environment holds the Vault token, read only on a manual dispatch (the one path that uses the App token). `sync-and-release.yaml` runs in the `vault` environment, which allows only `main`.
+- The GitHub App credentials are environment secrets, not repository secrets: the `release` environment holds them for `create-release.yaml` (only a manual dispatch uses the App token), and the `main-only` environment, which allows only `main`, holds them for `sync-and-release.yaml`.
 - It builds the image and runs the token-broker isolation gate (`scripts/tests/test-broker-isolation.sh`) before anything is pushed.
 - Actions are pinned by commit SHA (Dependabot keeps them current).
 - The base image is pinned by digest in the Dockerfile's `BASE_IMAGE`: update the tag and digest together when you publish a new base. Use the multi-arch **index** digest (`docker buildx imagetools inspect ghcr.io/g-core/fastedge-mcp-server-base:<tag>`), because releases build amd64 and arm64.
