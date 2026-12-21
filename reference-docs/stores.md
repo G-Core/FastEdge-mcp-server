@@ -2,9 +2,9 @@
   auto-updated: true
   sources:
     - id: fastedge-test
-      ref: v0.4.3
-      commit: ef9a78344178822192c62f96b0cbac93d8b89219
-      updated: 2026-12-18
+      ref: v0.4.4
+      commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b
+      updated: 2026-12-21
 -->
 
 # Stores — `@gcoredev/fastedge-test`
