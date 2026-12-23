@@ -4,9 +4,9 @@ name: Workflow lint
 # linter can find in workflow files. No secrets; safe for fork PRs.
 
 on:
+  # Every pull request, not only those touching .github/**: the check is required, and a required
+  # check that never runs blocks the merge.
   pull_request:
-    paths:
-      - ".github/**"
   push:
     branches:
       - main
