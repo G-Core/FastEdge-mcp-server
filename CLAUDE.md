@@ -4,6 +4,9 @@
 
 Read `AGENTS.md` for company-wide agent rules. These are mandatory and override any conflicting behavior. Key rules: never go beyond the assigned task, never change code that was not asked to change, never "improve" or "optimize" without a clear request, always distinguish observations from action requests.
 
+
+Check every change to `.github/**`, the Dockerfiles or the lock file against `SECURITY-REVIEW.md`.
+
 ---
 
 ## CRITICAL: Read Smart, Not Everything
