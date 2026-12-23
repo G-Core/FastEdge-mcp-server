@@ -5,8 +5,8 @@ that every plugin user pulls, and syncs reference docs from fastedge-plugin with
 token. A defect in `.github/**` can publish an image nobody reviewed.
 
 Check every change to `.github/**`, the Dockerfiles or the lock file against the classes
-below. `workflow-lint.yaml` checks the classes marked *(linted)* on every change to
-`.github/**`; the rest need a reader.
+below. `workflow-lint.yaml` checks the classes marked *(linted)* on every pull request; the
+rest need a reader.
 
 - **C1 PR code on trusted runners or near secrets** *(linted)*. This repository is
   public: no job runs on a self-hosted runner. `pull_request_target` or `workflow_run`
@@ -30,4 +30,6 @@ below. `workflow-lint.yaml` checks the classes marked *(linted)* on every change
 - **C8 Runner and repository settings** *(not lintable)*. Self-hosted runner groups must
   not accept public repositories. Checked in the organisation settings, not in this tree.
 
-An image is published only from a `v*` tag, after the token-broker isolation gate passes.
+The server image is published only from a `v*` tag, after the token-broker isolation gate
+passes. The base image is published by a manual run from `main` with the job token alone (no
+environment, no App credentials, no gate); each version is published once and never moved.
