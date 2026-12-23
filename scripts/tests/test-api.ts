@@ -37,7 +37,7 @@ import {
 import { isOperationAllowed } from "../../src/policy/evaluate.js";
 import type { ProductConfig } from "../../src/config/products.js";
 import { matchTemplate, checkAllowed } from "../../src/policy/enforce.js";
-import type { AllowedOp } from "../../src/generated/policy.js";
+import { ALLOWED_OPS, type AllowedOp } from "../../src/generated/policy.js";
 import { validateWorkflows } from "../../src/workflows/validate.js";
 import { workflows as registeredWorkflows } from "../../src/workflows/registry.js";
 import type { Workflow } from "../../src/workflows/types.js";
@@ -278,6 +278,20 @@ test("checkAllowed: normalizes traversal before matching", () => {
     checkAllowed("DELETE", "/fastedge/v1/apps/%2e%2e%2f%2e%2e", sampleAllowlist),
     "percent-encoded traversal must be denied",
   );
+});
+
+test("checkAllowed: the generated allowlist covers the database endpoints", () => {
+  // The allowlist is generated from the live spec and committed; this fails when
+  // it is stale and an agent could not create, bind, query or delete a database.
+  for (const [method, path] of [
+    ["GET", "/fastedge/v1/db"],
+    ["POST", "/fastedge/v1/db"],
+    ["PUT", "/fastedge/v1/db/42"],
+    ["DELETE", "/fastedge/v1/db/42"],
+    ["POST", "/fastedge/v1/db/42/query"],
+  ]) {
+    assert.equal(checkAllowed(method, path, ALLOWED_OPS), null, `${method} ${path} must be allowed`);
+  }
 });
 
 test("checkAllowed: policy view matches the outbound URL for control chars", () => {
