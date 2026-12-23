@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-23T14:41:53.321Z",
+  "generated_at": "2026-12-23T17:42:54.288Z",
   "source": {
     "repo": "fastedge-plugin",
-    "commit": "8a2e515",
+    "commit": "e07c7a7",
     "pipeline": "sync-reference-docs"
   },
   "topics": [
@@ -20220,7 +20220,7 @@
     {
       "id": "dotenv",
       "title": "Dotenv — Runtime Secrets and Environment Variables",
-      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-21 -->",
+      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-23 -->",
       "path": "reference/test/dotenv.md",
       "skill": "test",
       "category": "testing",
@@ -20241,7 +20241,7 @@
         "commit",
         "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
         "updated",
-        "2026-12-21",
+        "2026-12-23",
         "dotenv",
         "runtime",
         "secrets",
@@ -20252,7 +20252,7 @@
         "debugger",
         "inject"
       ],
-      "content_sha256": "ee05eb92b6951a991e3cf0ea48c0b96a6b7ecb2da38b3299a80e505bccaa1f79",
+      "content_sha256": "ce48c3ea5de074b7f29541b26274831b9d1ad67916702312c87b62890f04ce3f",
       "sections": [
         {
           "id": "dotenv#introduction",
@@ -20271,7 +20271,7 @@
             "commit",
             "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
             "updated",
-            "2026-12-21",
+            "2026-12-23",
             "dotenv",
             "runtime",
             "secrets",
@@ -45514,7 +45514,7 @@
     {
       "id": "resources",
       "title": "Resources",
-      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-21 -->",
+      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-23 -->",
       "path": "reference/test/resources.md",
       "skill": "test",
       "category": "testing",
@@ -45532,7 +45532,7 @@
         "commit",
         "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
         "updated",
-        "2026-12-21",
+        "2026-12-23",
         "resources",
         "model",
         "cdn",
@@ -45544,7 +45544,7 @@
         "rules",
         "origin."
       ],
-      "content_sha256": "657f935cc21a52d3fbc5195391af8d6ce48dcd91582bf5005cb3f00c76e74578",
+      "content_sha256": "74acc885cae1c731e3909f6f0f37a8ee054502726d2f33286aa06f6819fc6e12",
       "sections": [
         {
           "id": "resources#introduction",
@@ -45563,7 +45563,7 @@
             "commit",
             "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
             "updated",
-            "2026-12-21",
+            "2026-12-23",
             "resources",
             "model",
             "cdn",
@@ -45769,7 +45769,7 @@
             "answers",
             "--------",
             "------------------------------------------------",
-            "----------------------------------------------------------------",
+            "-----------------------------------------------------------------",
             "url",
             "https",
             "backend.example.com",
@@ -46035,7 +46035,7 @@
     {
       "id": "runner-internals",
       "title": "Runner Internals — Low-Level Runner API",
-      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-21 -->",
+      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-23 -->",
       "path": "reference/test/runner-internals.md",
       "skill": "test",
       "category": "testing",
@@ -46053,7 +46053,7 @@
         "commit",
         "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
         "updated",
-        "2026-12-21",
+        "2026-12-23",
         "runner",
         "internals",
         "low-level",
@@ -46065,7 +46065,7 @@
         "use",
         "you"
       ],
-      "content_sha256": "6b561640f21b4bd21c8215f64e2373f97119328e61615e64b8f2264aabea725b",
+      "content_sha256": "d53fea95619f9bd1cad7d0e4324b178f7bfee5eb36df2f87984912c937212916",
       "sections": [
         {
           "id": "runner-internals#introduction",
@@ -46084,7 +46084,7 @@
             "commit",
             "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
             "updated",
-            "2026-12-21",
+            "2026-12-23",
             "runner",
             "internals",
             "low-level",
@@ -48108,7 +48108,7 @@
     {
       "id": "server-api",
       "title": "Server API — REST and WebSocket Endpoints",
-      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-21 -->",
+      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-23 -->",
       "path": "reference/test/server-api.md",
       "skill": "test",
       "category": "testing",
@@ -48126,7 +48126,7 @@
         "commit",
         "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
         "updated",
-        "2026-12-21",
+        "2026-12-23",
         "server",
         "api",
         "rest",
@@ -48138,7 +48138,7 @@
         "interfaces",
         "loading"
       ],
-      "content_sha256": "05916dd67174c8518bd586539b8ab888a4c093626ad915cd8a09d9cece5f4103",
+      "content_sha256": "2c03e9e3ac65f6e81a466708b64d7a326530f6218867c925b3660fa13f2b6dcb",
       "sections": [
         {
           "id": "server-api#introduction",
@@ -48157,7 +48157,7 @@
             "commit",
             "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
             "updated",
-            "2026-12-21",
+            "2026-12-23",
             "server",
             "api",
             "rest",
@@ -48422,7 +48422,7 @@
     {
       "id": "stores",
       "title": "Stores — `@gcoredev/fastedge-test`",
-      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-21 -->",
+      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-23 -->",
       "path": "reference/test/stores.md",
       "skill": "test",
       "category": "testing",
@@ -48440,7 +48440,7 @@
         "commit",
         "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
         "updated",
-        "2026-12-21",
+        "2026-12-23",
         "stores",
         "gcoredev",
         "local",
@@ -48451,7 +48451,7 @@
         "seeding",
         "inspection"
       ],
-      "content_sha256": "bdc8f530421ef1fe0fc2d0591d96abb70b17af8536d64a88402dd96ef7a07055",
+      "content_sha256": "fb10b6caaa03128bb8f4ed67d8c105b7145811974fc9abd3aefdfd21318066a6",
       "sections": [
         {
           "id": "stores#introduction",
@@ -48470,7 +48470,7 @@
             "commit",
             "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
             "updated",
-            "2026-12-21",
+            "2026-12-23",
             "stores",
             "gcoredev",
             "local",
@@ -50050,7 +50050,7 @@
     {
       "id": "test-config",
       "title": "test-config Reference",
-      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-21 -->",
+      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-23 -->",
       "path": "reference/test/test-config.md",
       "skill": "test",
       "category": "testing",
@@ -50068,7 +50068,7 @@
         "commit",
         "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
         "updated",
-        "2026-12-21",
+        "2026-12-23",
         "test-config",
         "reference",
         "fastedge-config.test.json",
@@ -50080,7 +50080,7 @@
         "request",
         "cdn"
       ],
-      "content_sha256": "03fcb5678f61f02c1c25154cf8a9264be3f31429864306499a0c0112c98f7746",
+      "content_sha256": "67b33aa6d8026b955bb472cb4b92e2524c02ffd5120fb842dfee3140b792b373",
       "sections": [
         {
           "id": "test-config#introduction",
@@ -50099,7 +50099,7 @@
             "commit",
             "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
             "updated",
-            "2026-12-21",
+            "2026-12-23",
             "test-config",
             "reference",
             "fastedge-config.test.json",
@@ -50381,7 +50381,7 @@
     {
       "id": "test-framework",
       "title": "FastEdge Test Framework API",
-      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-21 -->",
+      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-23 -->",
       "path": "reference/test/test-framework.md",
       "skill": "test",
       "category": "testing",
@@ -50402,7 +50402,7 @@
         "commit",
         "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
         "updated",
-        "2026-12-21",
+        "2026-12-23",
         "fastedge",
         "framework",
         "api",
@@ -50413,7 +50413,7 @@
         "runner",
         "apps."
       ],
-      "content_sha256": "f171665bafd4e9d6375d62cbefc3526d043203d7e0a679d0495c4e1c03555126",
+      "content_sha256": "e1405ca949585b2b18b22112a361d3cdee632ca9e5b2fc3a614776f936bd314d",
       "sections": [
         {
           "id": "test-framework#introduction",
@@ -50432,7 +50432,7 @@
             "commit",
             "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
             "updated",
-            "2026-12-21",
+            "2026-12-23",
             "fastedge",
             "test",
             "framework",
@@ -50835,7 +50835,7 @@
     {
       "id": "vscode-debugger",
       "title": "FastEdge Visual Debugger",
-      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-21 -->",
+      "description": "auto-updated: true sources: - id: fastedge-test ref: v0.4.4 commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b updated: 2026-12-23 -->",
       "path": "reference/test/vscode-debugger.md",
       "skill": "test",
       "category": "testing",
@@ -50853,7 +50853,7 @@
         "commit",
         "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
         "updated",
-        "2026-12-21",
+        "2026-12-23",
         "fastedge",
         "visual",
         "debugger",
@@ -50865,7 +50865,7 @@
         "vscode",
         "extension"
       ],
-      "content_sha256": "a254a8c99f30d8e628032b1ae43dc883b71023abfc71a5875e1945e8c30c8380",
+      "content_sha256": "0836f65b3fac2a42fb51237d07624a1284574dd9f989f0fb6cf0997eb8aaddc0",
       "sections": [
         {
           "id": "vscode-debugger#introduction",
@@ -50884,7 +50884,7 @@
             "commit",
             "b8c80e1bff8984ad0b41c10187f98ad7956e142b",
             "updated",
-            "2026-12-21",
+            "2026-12-23",
             "fastedge",
             "visual",
             "debugger",

@@ -4,7 +4,7 @@
     - id: fastedge-test
       ref: v0.4.4
       commit: b8c80e1bff8984ad0b41c10187f98ad7956e142b
-      updated: 2026-12-21
+      updated: 2026-12-23
 -->
 
 # Dotenv — Runtime Secrets and Environment Variables
