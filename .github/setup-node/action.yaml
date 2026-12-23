@@ -6,35 +6,22 @@ inputs:
     required: false
     default: "24.22.1"
   pnpm_version:
-    description: "pnpm version to use, e.g. 10.x"
+    description: "Exact pnpm version to use"
     required: false
-    default: "10.x"
+    default: "10.34.10"
 
 runs:
   using: "composite"
   steps:
     - name: Use Node.js ${{ inputs.node_version }}
-      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: ${{ inputs.node_version }}
 
     - name: Install pnpm
-      uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with:
         version: ${{ inputs.pnpm_version }}
-
-    - name: Get pnpm store location
-      shell: bash
-      run: |
-        echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-
-    - name: Setup pnpm cache
-      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
-      with:
-        path: ${{ env.STORE_PATH }}
-        key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-        restore-keys: |
-          ${{ runner.os }}-pnpm-store-
 
     - name: Install dependencies (pnpm)
       shell: bash

@@ -39,12 +39,12 @@ concurrency:
 
 jobs:
   sync-and-release:
-    runs-on: [self-hosted, ubuntu-22-04, regular]
-    # Holds VAULT_TOKEN and allows main only.
-    environment: vault
+    runs-on: ubuntu-latest
+    # Holds the App credentials and allows main only.
+    environment: main-only
     env:
       # Git reads the App token from $GIT_TOKEN for one command at a time (`git -c`), so it is
-      # never written to a .git/config left behind on the reused self-hosted runner.
+      # never written to a .git/config.
       GIT_AUTH: "!f() { echo username=x-access-token; echo \"password=$GIT_TOKEN\"; }; f"
     steps:
       - name: Checkout MCP server
@@ -77,24 +77,15 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "Syncing from fastedge-plugin ref: ${REF}, version: ${VERSION}"
 
-      - name: Read the App credentials from Vault
-        id: vault
-        uses: hashicorp/vault-action@4c06c5ccf5c0761b6029f56cfb1dcf5565918a3b # v3.4.0
-        with:
-          url: https://vault.gc.onl
-          token: ${{ secrets.VAULT_TOKEN }}
-          exportEnv: false
-          secrets: |
-            secret/project_fastedge/ci/fastedge-plugin-sync-app FASTEDGE_APP_ID | FASTEDGE_APP_ID ;
-            secret/project_fastedge/ci/fastedge-plugin-sync-app FASTEDGE_APP_PRIVATE_KEY | FASTEDGE_APP_PRIVATE_KEY
-
       - name: Generate token for fastedge-plugin access
         id: plugin-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          app-id: ${{ steps.vault.outputs.FASTEDGE_APP_ID }}
-          private-key: ${{ steps.vault.outputs.FASTEDGE_APP_PRIVATE_KEY }}
+          app-id: ${{ secrets.FASTEDGE_APP_ID }}
+          private-key: ${{ secrets.FASTEDGE_APP_PRIVATE_KEY }}
           repositories: fastedge-plugin, FastEdge-mcp-server
+          # Reads the plugin repository; pushes the sync branch and release tag here.
+          permission-contents: write
 
       # repository_dispatch: download + verify tarball from GitHub Release.
       - name: Sync from release artifact (repository_dispatch)
