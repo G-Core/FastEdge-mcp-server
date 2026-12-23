@@ -84,6 +84,8 @@ jobs:
           app-id: ${{ secrets.FASTEDGE_APP_ID }}
           private-key: ${{ secrets.FASTEDGE_APP_PRIVATE_KEY }}
           repositories: fastedge-plugin, FastEdge-mcp-server
+          # Reads the plugin repository; pushes the sync branch and release tag here.
+          permission-contents: write
 
       # repository_dispatch: download + verify tarball from GitHub Release.
       - name: Sync from release artifact (repository_dispatch)
